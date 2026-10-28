@@ -1,12 +1,10 @@
-"""Collect books, save an Excel-friendly CSV, and upload them to Supabase."""
+"""Collect books and upload them directly to Supabase without local data files."""
 
 import argparse
-import csv
 import re
 import sys
 import time
 from decimal import Decimal
-from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin
 from urllib.request import Request, urlopen
@@ -17,7 +15,6 @@ from postgrest.exceptions import APIError
 from supabase_store import check_table, get_client, save_books
 
 START_URL = "https://books.toscrape.com/index.html"
-FIELDS = ["title", "category", "price_gbp", "rating", "availability", "stock_count", "upc", "url", "image_url"]
 RATINGS = {"One": 1, "Two": 2, "Three": 3, "Four": 4, "Five": 5}
 
 
@@ -135,29 +132,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, choices=range(1, 101), metavar="1-100", default=10,
                         help="Number of books to collect (default: 10)")
-    parser.add_argument("--output", type=Path, default=Path("data/books.csv"), help="CSV output path")
-    parser.add_argument("--csv-only", action="store_true", help="Save CSV without connecting to Supabase")
     parser.add_argument("--offset", type=int, default=0, help="Skip this many catalogue books (default: 0)")
     args = parser.parse_args()
     if args.offset < 0:
         parser.error("--offset must be nonnegative")
     try:
-        client = None
-        if not args.csv_only:
-            client = get_client()
-            check_table(client)
-            print("Connected to Supabase; books table is accessible.")
+        client = get_client()
+        check_table(client)
+        print("Connected to Supabase; books table is accessible.")
         books = scrape(args.limit, offset=args.offset)
-        # Collect and validate every record before opening the output file.
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        with args.output.open("w", newline="", encoding="utf-8-sig") as output:
-            writer = csv.DictWriter(output, fieldnames=FIELDS)
-            writer.writeheader()
-            writer.writerows(books)
-        print(f"Saved {len(books)} books to {args.output.resolve()}")
-        if client is not None:
-            saved = save_books(books, client)
-            print(f"Saved {len(saved)} books to Supabase and verified every field by reading them back.")
+        saved = save_books(books, client)
+        print(f"Saved {len(saved)} books to Supabase and verified every field by reading them back.")
     except APIError as error:
         if str(error.code) in {"PGRST205", "42P01"}:
             print("The books table is missing. Run setup_supabase.sql in the Supabase SQL Editor.", file=sys.stderr)
@@ -169,7 +154,7 @@ def main():
         return 1
     except Exception as error:
         # Avoid printing request objects or credentials on database failures.
-        print(f"Run failed ({type(error).__name__}); check the connection. Any completed CSV export is retained.", file=sys.stderr)
+        print(f"Run failed ({type(error).__name__}); check the connection and retry the command.", file=sys.stderr)
         return 1
     return 0
 

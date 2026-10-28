@@ -1,13 +1,13 @@
 """Save one scraped book in Supabase and read it back. Reads credentials from .env."""
 
 import argparse
-import csv
 import json
 import sys
 from decimal import InvalidOperation
 
 from postgrest.exceptions import APIError
-from supabase_store import PROJECT_DIR, book_payload, check_table, get_client, save_books
+from scraper import scrape
+from supabase_store import check_table, get_client, save_books
 
 
 def main():
@@ -20,11 +20,8 @@ def main():
         print("Connected to Supabase; books table is accessible.")
         if args.check:
             return 0
-        with (PROJECT_DIR / "data" / "books.csv").open(encoding="utf-8-sig", newline="") as source:
-            row = next(csv.DictReader(source), None)
-        if row is None:
-            raise ValueError("data/books.csv has no books; run scraper.py first")
-        saved = save_books([row], client)
+        books = scrape(limit=1)
+        saved = save_books(books, client)
         print("Saved one book and independently read back matching data:")
         print(json.dumps(saved[0], indent=2, ensure_ascii=False))
         return 0
