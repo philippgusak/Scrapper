@@ -17,7 +17,7 @@ from postgrest.exceptions import APIError
 from supabase_store import check_table, get_client, save_books
 
 START_URL = "https://books.toscrape.com/index.html"
-FIELDS = ["title", "category", "price_gbp", "rating", "availability", "stock_count", "upc", "url"]
+FIELDS = ["title", "category", "price_gbp", "rating", "availability", "stock_count", "upc", "url", "image_url"]
 RATINGS = {"One": 1, "Two": 2, "Three": 3, "Four": 4, "Five": 5}
 
 
@@ -73,6 +73,8 @@ def parse_book(html, url):
     rating = next((RATINGS[name] for name in rating_node.get("class", []) if name in RATINGS), None)
     if rating is None:
         raise ValueError(f"Unrecognized star rating on {url}")
+    cover = soup.select_one("#product_gallery img[src]")
+    image_url = urljoin(url, cover["src"]) if cover else None
     availability = info["Availability"]
     stock_match = re.search(r"\((\d+) available\)", availability)
     # Unknown stock is blank, not a misleading zero.
@@ -86,6 +88,7 @@ def parse_book(html, url):
         "stock_count": stock,
         "upc": info["UPC"],
         "url": url,
+        "image_url": image_url,
     }
 
 
@@ -130,7 +133,7 @@ def scrape(limit=10, delay=0.5, offset=0):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--limit", type=int, choices=range(1, 21), metavar="1-20", default=10,
+    parser.add_argument("--limit", type=int, choices=range(1, 101), metavar="1-100", default=10,
                         help="Number of books to collect (default: 10)")
     parser.add_argument("--output", type=Path, default=Path("data/books.csv"), help="CSV output path")
     parser.add_argument("--csv-only", action="store_true", help="Save CSV without connecting to Supabase")

@@ -6,7 +6,7 @@ export async function fetchBooks(config, request = fetch) {
   const pageSize = 1000;
   for (let offset = 0; ; offset += pageSize) {
     const endpoint = new URL('/rest/v1/books', url);
-    endpoint.searchParams.set('select', 'upc,title,category,price_gbp,rating,availability,stock_count,url');
+    endpoint.searchParams.set('select', 'upc,title,category,price_gbp,rating,availability,stock_count,url,image_url');
     endpoint.searchParams.set('order', 'title.asc,upc.asc');
     endpoint.searchParams.set('limit', String(pageSize));
     endpoint.searchParams.set('offset', String(offset));

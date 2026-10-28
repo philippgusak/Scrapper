@@ -3,12 +3,13 @@
 import os
 from decimal import Decimal
 from pathlib import Path
+from urllib.parse import urlparse
 
 from dotenv import load_dotenv
 from supabase import create_client
 
 PROJECT_DIR = Path(__file__).resolve().parent
-FIELDS = "upc,title,category,price_gbp,rating,availability,stock_count,url"
+FIELDS = "upc,title,category,price_gbp,rating,availability,stock_count,url,image_url"
 
 
 def book_payload(row):
@@ -22,11 +23,20 @@ def book_payload(row):
     for field in ("upc", "title", "category", "availability", "url"):
         if not row[field].strip():
             raise ValueError(f"Missing {field} in book data")
-    return {
+    payload = {
         "upc": row["upc"], "title": row["title"], "category": row["category"],
         "price_gbp": float(price), "rating": rating, "availability": row["availability"],
         "stock_count": stock, "url": row["url"],
     }
+    # Older CSVs have no cover field; omit it to preserve an existing database cover.
+    if "image_url" in row:
+        image_url = row["image_url"] or None
+        if image_url:
+            parsed = urlparse(image_url)
+            if parsed.scheme != "https" or parsed.hostname != "books.toscrape.com" or not parsed.path.startswith("/media/"):
+                raise ValueError("Unexpected cover image URL")
+        payload["image_url"] = image_url
+    return payload
 
 
 def get_client():
@@ -56,6 +66,6 @@ def save_books(books, client):
     client.table("books").upsert(payload, on_conflict="upc").execute()
     result = client.table("books").select(FIELDS).in_("upc", upcs).execute()
     saved = {book["upc"]: book for book in result.data}
-    if len(result.data) != len(payload) or any(saved.get(book["upc"]) != book for book in payload):
+    if len(result.data) != len(payload) or any(any(saved.get(book["upc"], {}).get(field) != value for field, value in book.items()) for book in payload):
         raise ValueError("Database read-back did not match all uploaded book fields")
     return [saved[upc] for upc in upcs]

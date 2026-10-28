@@ -5,6 +5,7 @@ from scraper import START_URL, book_links, parse_book
 HTML = """
 <ul class="breadcrumb"><li><a>Home</a></li><li><a>Books</a></li><li><a>Poetry</a></li></ul>
 <div class="product_main"><h1>A Book &amp; More</h1><p class="star-rating Three"></p></div>
+<div id="product_gallery"><img src="../../media/cache/cover.jpg" /></div>
 <table class="table">
 <tr><th>UPC</th><td>001234567890abcd</td></tr>
 <tr><th>Price (incl. tax)</th><td>£51.77</td></tr>
@@ -20,7 +21,12 @@ class ParserTests(unittest.TestCase):
             "title": "A Book & More", "category": "Poetry", "price_gbp": "51.77",
             "rating": 3, "availability": "In stock (22 available)", "stock_count": 22,
             "upc": "001234567890abcd", "url": START_URL,
+            "image_url": "https://books.toscrape.com/media/cache/cover.jpg",
         })
+
+    def test_missing_cover_is_allowed(self):
+        html = HTML.replace('<div id="product_gallery"><img src="../../media/cache/cover.jpg" /></div>', '')
+        self.assertIsNone(parse_book(html, START_URL)["image_url"])
 
     def test_unknown_stock_is_not_zero(self):
         self.assertEqual(parse_book(HTML.replace(" (22 available)", ""), START_URL)["stock_count"], "")

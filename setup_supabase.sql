@@ -11,6 +11,7 @@ create table if not exists public.books (
     availability text not null,
     stock_count integer check (stock_count >= 0),
     url text not null,
+    image_url text,
     created_at timestamptz not null default now()
 );
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterBooks, bookCategories } from '../lib/books/catalogue.mjs';
+import { filterBooks, bookCategories, coverImageUrl } from '../lib/books/catalogue.mjs';
 import { fetchBooks } from '../lib/books/supabase.mjs';
 
 const books = [
@@ -33,4 +33,11 @@ test('server fetch follows actual page sizes and only sends the key upstream', a
 });
 test('upstream errors do not expose response content or the key', async () => {
   await assert.rejects(fetchBooks({SUPABASE_URL:'https://example.supabase.co',SUPABASE_SECRET_KEY:'sb_secret_test'},async()=>new Response('private diagnostics',{status:403})),{message:'The book catalogue could not be loaded.'});
+});
+
+test('cover URLs allow source artwork and reject other hosts or unsafe schemes', () => {
+  assert.equal(coverImageUrl('https://books.toscrape.com/media/cache/cover.jpg'), 'https://books.toscrape.com/media/cache/cover.jpg');
+  for (const value of [null, '', 'javascript:alert(1)', 'https://example.com/image.jpg', 'https://books.toscrape.com/catalogue/index.html', 'https://user:pass@books.toscrape.com/media/a.jpg']) {
+    assert.equal(coverImageUrl(value), null);
+  }
 });

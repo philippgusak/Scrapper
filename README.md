@@ -16,6 +16,7 @@ This is a demonstration website: its prices and ratings are randomly assigned.
 | stock_count | Available copies; blank if no count is given |
 | upc | Product identifier, kept as text |
 | url | Link to the book's detail page |
+| image_url | Absolute cover-image URL, loaded by Book Finder |
 
 ## Setup (Windows PowerShell)
 
@@ -48,7 +49,7 @@ For a smaller sample (saved to both CSV and Supabase):
 .\.venv\Scripts\python.exe scraper.py --limit 5 --output data/books_5.csv
 ```
 
-The scraper supports 1-20 books per run and follows catalogue pagination as needed. Use `--offset` to skip books already collected. It visits each book's detail page, pauses 0.5 seconds between requests, applies a 30-second timeout, and retries temporary network errors up to three attempts. Required fields are checked before any CSV is written. Running it again replaces the chosen output file. Scheduling and other websites are outside this version.
+The scraper supports 1-100 books per run and follows catalogue pagination as needed. Use `--offset` to skip books already collected. It visits each book's detail page, pauses 0.5 seconds between requests, applies a 30-second timeout, and retries temporary network errors up to three attempts. Required fields are checked before any CSV is written. Running it again replaces the chosen output file. Scheduling and other websites are outside this version.
 
 The CSV uses UTF-8 with a BOM for Excel. In Excel, use **Data > From Text/CSV** if double-clicking does not split columns correctly; import UPC as text to preserve leading zeros.
 
@@ -87,3 +88,22 @@ To collect 20 more books after the original 10, saving them to Supabase and a se
 ## Book search app
 
 The `book-search/` folder contains the private Book Finder web app. It reads the live Supabase catalogue and supports title search, category, GBP price range, and minimum rating filters. See `book-search/README.md` for local development details. The scraper continues adding books to Supabase; use Refresh in the app to load newly added records.
+
+
+To collect the next 100 books after the first 30:
+
+```powershell
+.\.venv\Scripts\python.exe scraper.py --limit 100 --offset 30 --output data/books_next100.csv
+```
+
+
+## Book covers
+
+Future scraper runs include each book's `image_url`. For an existing database, run `add_book_covers.sql` once in Supabase's SQL Editor, then collect and apply cover links:
+
+```powershell
+.\.venv\Scripts\python.exe backfill_covers.py
+.\.venv\Scripts\python.exe backfill_covers.py --apply
+```
+
+The backfill matches cover links to saved book URLs and updates the existing UPCs. It writes `data/book_covers.csv` and an export with all fields at `data/books_with_covers.csv`. Original cover files remain hosted on Books to Scrape.

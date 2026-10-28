@@ -11,3 +11,6 @@ For local development, put these values in an ignored `.dev.vars` file. Install 
 This app fetches only book columns with GET requests. The stored Supabase secret is an elevated credential; only the read route uses it. Do not expose it in client code or add general-purpose database routes.
 
 Prices and ratings come from Books to Scrape's demonstration catalogue and are randomly assigned.
+
+
+Book covers are read from `books.image_url` and loaded directly from Books to Scrape. They load lazily, preserve their original proportions, and fall back to a book icon if absent or unavailable. Run the root project's `add_book_covers.sql` migration and `backfill_covers.py` commands to populate existing records.

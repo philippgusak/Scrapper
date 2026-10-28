@@ -22,6 +22,14 @@ class PaginationTests(unittest.TestCase):
 
     @patch('scraper.time.sleep')
     @patch('scraper.fetch_html')
+    def test_hundred_book_batch_after_first_thirty(self, fetch, sleep):
+        fetch.side_effect = [catalogue(range(start, start + 20), f'/catalogue/page-{start // 20 + 2}.html') for start in range(0, 140, 20)]
+        links = collect_book_links(100, offset=30)
+        self.assertEqual(links, [f'https://books.toscrape.com/catalogue/book-{i}/index.html' for i in range(30, 130)])
+        self.assertEqual(fetch.call_count, 7)
+
+    @patch('scraper.time.sleep')
+    @patch('scraper.fetch_html')
     def test_overlapping_catalogue_links_do_not_duplicate_books(self, fetch, sleep):
         fetch.side_effect = [catalogue([1, 2], 'catalogue/page-2.html'), catalogue([2, 3])]
         self.assertEqual(len(set(collect_book_links(3))), 3)

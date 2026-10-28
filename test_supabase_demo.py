@@ -26,6 +26,15 @@ class DatabasePayloadTests(unittest.TestCase):
         self.row["rating"] = 3
         self.assertEqual(book_payload(self.row)["stock_count"], 0)
 
+    def test_old_csv_does_not_erase_existing_cover(self):
+        self.assertNotIn("image_url", book_payload(self.row))
+
+    def test_cover_urls_must_use_the_source_image_host(self):
+        valid = "https://books.toscrape.com/media/cache/cover.jpg"
+        self.assertEqual(book_payload({**self.row, "image_url": valid})["image_url"], valid)
+        with self.assertRaises(ValueError):
+            book_payload({**self.row, "image_url": "javascript:alert(1)"})
+
     def test_invalid_values_rejected(self):
         for field, value in [("price_gbp", "NaN"), ("rating", "6"), ("stock_count", "-1"), ("upc", "")]:
             with self.subTest(field=field), self.assertRaises(ValueError):
