@@ -30,6 +30,22 @@ For a quick [runnable demonstration](book-search/scripts/demo.mjs), run `node bo
 
 Use the printed server address if the port changes. Live mode needs an active Supabase project. If it fails, check both settings or remove the local configuration and restart for sample mode. Remote covers and fonts require internet. A missing cover is replaced by an icon.
 
+### Book Finder in action
+
+The screenshots show the live catalogue. The included sample reproduces the same filter example without configuration.
+
+**1. Browse the catalogue.** The count shows 130 books. Scroll through the results to see more titles.
+
+![Book Finder with 130 books, cover images and the unfiltered catalogue](docs/catalogue.png)
+
+**2. Combine search and filters.** Searching for Light in Poetry with a £50–55 range and a minimum of three stars leaves one result.
+
+![A Light in the Attic at £51.77 with three stars and 22 copies available](docs/filtered.png)
+
+**3. Compare the database record.** The first row matches the title, category, price, rating and stock above. This read-only table was prepared for the demonstration from the live Supabase API response via Book Finder’s `/api/books` endpoint. It shows six public fields for ten of the 130 distinct UPCs, ordered by stock. It is separate from the app and the Supabase dashboard.
+
+![Ten live Supabase records with UPC, title, category, price, rating and stock](docs/supabase-records.png)
+
 ## How the data moves
 
 [scraper.py](scraper.py) follows product links in `article.product_pod` and the next-page link. It skips repeated links and stops on page cycles. Beautiful Soup takes the full title from the heading, category from the breadcrumb, stars from the rating class and the cover from the gallery. The details table supplies the UPC, price including tax and availability.

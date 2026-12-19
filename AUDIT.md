@@ -124,6 +124,12 @@ The product URL line is omitted from this excerpt. This final check demonstrates
 
 A second anonymous checkout at [9a0c8f4](https://github.com/philippgusak/Scrapper/commit/9a0c8f4) reproduced the same sequence of 130, 2, 1 and 130 books. The final history check for that revision covered 192 distinct file versions across 12 commits. These checks refer to that revision. Later documentation edits are outside the measured counts.
 
+### Visual follow-up after publication
+
+I added [three screenshots](README.md#book-finder-in-action) to make the runnable demonstration easier to check. The live endpoint returned HTTP 200 with 130 rows and 130 distinct UPCs. I repeated the search for Light with Poetry, £50–55 and at least three stars. The single result matched the displayed database row for *A Light in the Attic* (£51.77, three stars, 22 available).
+
+The third image shows a read-only table prepared from the live response. It displays six public fields for ten books. No database settings, keys or account details appear in the images. This was a targeted demonstration check after the two audit passes.
+
 ## Evidence by course criterion
 
 | Criterion | Where to verify it |
