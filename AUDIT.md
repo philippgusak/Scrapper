@@ -53,3 +53,56 @@ Live Supabase checks confirmed 130 distinct UPCs, row-level security enabled and
 ## Scope limits
 
 Pattern checks can miss secrets. Deleted remote history, private infrastructure and files outside this project were not certified. The other two course projects are outside this record. No assertion about a complete course submission follows from this project alone.
+
+## 2. Decisions, corrections and evidence
+
+The first audit was recorded in [c004e87](https://github.com/philippgusak/Scrapper/commit/c004e87). I prioritised problems that would stop another person from testing the project or expose unnecessary information. The original issue IDs above connect the decisions to the changes below.
+
+| Issue | What changed and why | Follow-up evidence |
+|---|---|---|
+| A1 | Separate GitHub access from the private hosted site. A reviewer can run the app locally. | The original unauthenticated 404 is the baseline. Publication comes after this review. The separate PDF records the external access check. |
+| A2 | [e8736e2](https://github.com/philippgusak/Scrapper/commit/e8736e2) replaced the real public configuration with placeholders and added the 130-row sample. | Both files now use placeholders. Browser tests confirmed sample and live labels, 130 books each and the same filtered result. The public key remains in older history by design. It does not grant writes. |
+| A3 | Retain the approved commit identity. Keep writer credentials in the ignored root environment. | No confirmed private key found on rescan. The local interface accepts a publishable key only. Direct requests for the local configuration returned 403. |
+| A4 | [46f9f43](https://github.com/philippgusak/Scrapper/commit/46f9f43) ignores the private shortcut and separately distributed configuration. | Git ignored both. Historical CSVs are retained to show the progression from 10 to 130. They are not loaded by the current application. |
+| A5 | Added the reflection, AI disclosure, limitations, attribution, project history and [runnable demonstration](book-search/scripts/demo.mjs). | The demo went from 130 to 2 title matches to 1 combined match, then back to 130. The browser returned the same book, GBP 51.77, three stars and 22 copies. |
+| A6 | Added a credential-free scraper preview, setup order and distinct reader/writer instructions. | Live preview at offset 19 returned It's Only the Himalayas and In Her Wake. A regression test prevents the preview from opening a database connection. |
+| A7 | Kept this audit log in Git and prepared separate evidence for the submission. | The repeated review below covers the corrected project. The final evidence file is supplied outside the repository. |
+
+### Additional issues found during testing
+
+- [a95c924](https://github.com/philippgusak/Scrapper/commit/a95c924) updated dependencies and the lockfile, removed unused Drizzle migration tooling and pinned the transitive fflate package to 0.8.4. The first update still left findings. After the final update, npm audit reported zero. Upgrading pip in the fresh environment resolved the Python advisory findings.
+- The initial lint check failed on loading data and internal navigation. The interface now cancels stale fetches and uses an in-page link. Remote cover images retain a narrowly documented lint exception because the local app has no image proxy.
+- A successful build initially hid a startup failure on Windows. The Cloudflare development runtime failed to spawn. [46f9f43](https://github.com/philippgusak/Scrapper/commit/46f9f43) moved local development to a loopback-only Vite server sharing the React interface and Supabase reader. The private hosted Worker remains a separate build.
+- The two types of cover URL were kept. They serve different image sizes, and the links worked. I documented the difference instead of rewriting 130 rows solely to make the URLs match.
+
+### Separate functional retest on Windows
+
+| Check | Result on 19 December 2026 |
+|---|---|
+| Fresh install | Python 3.12.14, Node 24.24.0, npm 11.21.1. Clean virtual environment and lockfile install succeeded. |
+| Unit tests | 23 Python and 8 JavaScript tests passed. |
+| Quality | ESLint, TypeScript and the production build exited successfully. Build tools still printed non-blocking source-map and future configuration warnings. |
+| Dependency checks | npm audit and pip-audit reported no known vulnerabilities in the tested sets. This is time-specific. |
+| Sample browser test | Without configuration, 130 books loaded. Light + Poetry + GBP 50-55 + 3 or higher returned A Light in the Attic. Reset restored 130. |
+| Live browser test | The separate public configuration returned 130 books. The same combined filters and Refresh retained one result. POST to the local catalogue returned 405. |
+
+## 3. Repeat publication audit
+
+On 19 December 2026 Codex reran the exact prompt above from the project root at [46f9f43](https://github.com/philippgusak/Scrapper/commit/46f9f43). It used read-only file and Git inspection. There was no execution of project code, editing, committing, pushing or printing of secret values during that phase. This record was updated afterwards.
+
+- **Files and history.** Checked 147 tracked files and 190 distinct file versions reachable from the ten commits on main. The working tree was clean. No tracked files matched the exclusion rules. Local secrets, builds and dependency folders were excluded.
+- **Credentials and privacy.** No confirmed private credential was found. The prior public key is present in history, absent from the current configuration examples. Other matches were synthetic tests, project links and the starter's mock identity. No confidential value is reproduced here.
+- **Documentation.** Both guides, example files, dependencies, the demo and reflection were present. Relative documentation links resolved. The setup distinguishes the shared read path from the owner's write path.
+- **Remaining limitations.** The sample does not update automatically. Live mode needs a running database. A new hosted tenant, macOS, Linux and visual identity of every cover were not verified. The private hosted app was not redeployed. The checks cannot rule out every security issue.
+
+## Evidence map for the course criteria
+
+| Course criterion | Where to inspect |
+|---|---|
+| Completion and process (30%) | README project timeline, scraper, database schema, interface and baseline data checks |
+| Documentation and reproducibility (25%) | README setup, runnable demo, preview, expected output and owner instructions |
+| Git and repository (20%) | Incremental commits, lockfile, example settings and exclusion checks |
+| Audit and follow-through (15%) | Initial prompt and findings, decisions A1-A7, retest and second audit above |
+| Learning and reflection (10%) | README sections on learning, limitations, assistance and design decisions |
+
+These are course weights, not a self-awarded grade. The evidence here covers Books to Scrape only.
