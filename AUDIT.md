@@ -2,7 +2,15 @@
 
 **19 December 2026 · Applied AI · Books project only**
 
-The course asks for evidence of the original review, a decision about each finding and a repeated check after changes. This file records those stages separately. The independent installation and functional tests were outside the read-only audits.
+I wanted a reviewer to be able to run Book Finder from a public clone without my laptop, a login or write access to my database. The first audit exposed two separate problems. The repository was private and the setup assumed access to my configuration. I made the sample the default and kept live reads optional.
+
+| Audit stage | Evidence in this repository |
+|---|---|
+| 1. Run the required audit | [Initial record](https://github.com/philippgusak/Scrapper/commit/c004e87) with the exact prompt, scope and findings A1–A7 |
+| 2. Review and act | [Decisions and corrections](#2-decisions-corrections-and-evidence) with reasons for changing or retaining each item |
+| 3. Check again | [Repeat inspection](#3-repeat-publication-audit) and [anonymous clone](#public-check) with the demo result |
+
+I used Codex for both read-only reviews and for help with testing, corrections and documentation. The execution results below come from separate test phases. This sanitized record stands on its own. The [README](README.md) contains the setup, demonstration, reflection and assistance disclosure.
 
 ## 1. Initial audit at [5f74481](https://github.com/philippgusak/Scrapper/commit/5f74481)
 
@@ -36,11 +44,11 @@ The initial read-only inspection covered Git status, ignore rules, file names an
 |---|---|---|
 | A1 | An anonymous visitor received HTTP 404. The authenticated clone worked. | Keep the repository private until after correction and re-audit. Then verify anonymous access separately. |
 | A2 | `book-search/.dev.vars.example` contained a real public URL and publishable key. The root example already used placeholders. | Follow the placeholder rule in both examples. Make the interface usable even without configuration. |
-| A3 | No confirmed private key found. Credential-like hits in `scripts/test-books.mjs` were fixtures. A personal author address appeared in Git metadata. | Do not publish private credentials. The author explicitly chose to keep the Git address and history. No private key rotation was indicated by this scan. |
+| A3 | No confirmed private key found. Credential-like hits in `book-search/scripts/test-books.mjs` were fixtures. A personal author address appeared in Git metadata. | Do not publish private credentials. The author explicitly chose to keep the Git address and history. No private key rotation was indicated by this scan. |
 | A4 | Local environment files, caches, installs and build folders were ignored. An untracked shortcut opened a private site. Historical CSVs duplicated some catalogue data. | Keep the shortcut out of Git. Explain the historical samples and identify the current data source. |
 | A5 | `README.md` lacked a personal learning section, challenge narrative and explicit AI and starter-code disclosure. No visual demonstration file was present. | Add a reproducible short demo, concrete learning examples and attribution. |
 | A6 | The owner setup in `README.md` did not clearly order SQL scripts. The shared database is read-only and the scraper required writer credentials. | Separate viewing, previewing a scrape and owner writes. Specify that setup revokes anonymous access. |
-| A7 | No project `AUDIT.md` or completed follow-up evidence. | Record the first pass, decisions, subsequent changes, repeat audit and remaining limitations. Supply separate evidence with the submission. |
+| A7 | No project `AUDIT.md` or completed follow-up evidence. | Record the first pass, decisions, subsequent changes, repeat audit and remaining limitations. Keep the evidence here so it can be reviewed directly from GitHub. |
 
 ## Separate baseline tests
 
@@ -60,13 +68,13 @@ The first audit was recorded in [c004e87](https://github.com/philippgusak/Scrapp
 
 | Issue | What changed and why | Follow-up evidence |
 |---|---|---|
-| A1 | Separate GitHub access from the private hosted site. A reviewer can run the app locally. | The original unauthenticated 404 is the baseline. Publication comes after this review. The separate PDF records the external access check. |
+| A1 | Separate GitHub access from the private hosted site. A reviewer can run the app locally. | The repository changed from HTTP 404 to HTTP 200 without login. The [public clone](#public-check) reproduced the sample run. |
 | A2 | [e8736e2](https://github.com/philippgusak/Scrapper/commit/e8736e2) replaced the real public configuration with placeholders and added the 130-row sample. | Both files now use placeholders. Browser tests confirmed sample and live labels, 130 books each and the same filtered result. The public key remains in older history by design. It does not grant writes. |
 | A3 | Retain the approved commit identity. Keep writer credentials in the ignored root environment. | No confirmed private key found on rescan. The local interface accepts a publishable key only. Direct requests for the local configuration returned 403. |
 | A4 | [46f9f43](https://github.com/philippgusak/Scrapper/commit/46f9f43) ignores the private shortcut and separately distributed configuration. | Git ignored both. Historical CSVs are retained to show the progression from 10 to 130. They are not loaded by the current application. |
 | A5 | Added the reflection, AI disclosure, limitations, attribution, project history and [runnable demonstration](book-search/scripts/demo.mjs). | The demo went from 130 to 2 title matches to 1 combined match, then back to 130. The browser returned the same book, GBP 51.77, three stars and 22 copies. |
 | A6 | Added a credential-free scraper preview, setup order and distinct reader/writer instructions. | Live preview at offset 19 returned It's Only the Himalayas and In Her Wake. A regression test prevents the preview from opening a database connection. |
-| A7 | Kept this audit log in Git and prepared separate evidence for the submission. | The repeated review below covers the corrected project. The final evidence file is supplied outside the repository. |
+| A7 | Linked the [initial audit](https://github.com/philippgusak/Scrapper/commit/c004e87) to the [follow-up record](https://github.com/philippgusak/Scrapper/commit/7e5a455). | The [publication record](https://github.com/philippgusak/Scrapper/commit/9a0c8f4) adds the anonymous clone and sample run after the repeat audit. |
 
 ### Additional issues found during testing
 
@@ -95,17 +103,7 @@ On 19 December 2026 Codex reran the exact prompt above from the project root at 
 - **Documentation.** Both guides, example files, dependencies, the demo and reflection were present. Relative documentation links resolved. The setup distinguishes the shared read path from the owner's write path.
 - **Remaining limitations.** The sample does not update automatically. Live mode needs a running database. A new hosted tenant, macOS, Linux and visual identity of every cover were not verified. The private hosted app was not redeployed. The checks cannot rule out every security issue.
 
-## Evidence map for the course criteria
-
-| Course criterion | Where to inspect |
-|---|---|
-| Completion and process (30%) | README project timeline, scraper, database schema, interface and baseline data checks |
-| Documentation and reproducibility (25%) | README setup, runnable demo, preview, expected output and owner instructions |
-| Git and repository (20%) | Incremental commits, lockfile, example settings and exclusion checks |
-| Audit and follow-through (15%) | Initial prompt and findings, decisions A1-A7, retest and second audit above |
-| Learning and reflection (10%) | README sections on learning, limitations, assistance and design decisions |
-
-These are course weights, not a self-awarded grade. The evidence here covers Books to Scrape only.
+<a id="public-check"></a>
 
 ## 4. Publication check · 19 December 2026
 
@@ -123,3 +121,15 @@ Reset -> 130 books
 ```
 
 The product URL line is omitted from this excerpt. This final check demonstrates public access and the runnable sample. The full installation and browser tests were performed on the corrected project copy before publication.
+
+A second anonymous checkout at [9a0c8f4](https://github.com/philippgusak/Scrapper/commit/9a0c8f4) reproduced the same sequence of 130, 2, 1 and 130 books. The final history check for that revision covered 192 distinct file versions across 12 commits. These checks refer to that revision. Later documentation edits are outside the measured counts.
+
+## Evidence by course criterion
+
+| Criterion | Where to verify it |
+|---|---|
+| Completion and process (30%) | [Development timeline](README.md#how-the-project-evolved), [data flow](README.md#how-the-data-moves) and [database schema](setup_supabase.sql) |
+| Documentation and reproducibility (25%) | [Local setup](README.md#run-book-finder-locally-assessment), [demonstration](README.md#one-minute-demonstration), [preview](README.md#try-the-scraper-without-credentials) and [database setup](README.md#reproduce-writes-in-your-own-supabase-project) |
+| Git and repository (20%) | [Exclusions](.gitignore), [lockfile](book-search/package-lock.json), [configuration example](book-search/.dev.vars.example) and linked commits above |
+| Audit and follow-through (15%) | [Decisions A1–A7](#2-decisions-corrections-and-evidence), [functional retest](#separate-functional-retest-on-windows), [repeat inspection](#3-repeat-publication-audit) and [public check](#public-check) |
+| Learning and reflection (10%) | [What I learned](README.md#what-i-learned) and [limitations and assistance](README.md#limitations-and-assistance) |
