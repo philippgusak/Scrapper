@@ -1,5 +1,32 @@
 # Books to Scrape scraper
 
+## Run Book Finder locally (assessment)
+
+The interface connects to the author's existing Supabase catalogue. Reviewers do not need their own database, a ChatGPT account, Codex, or a plugin. The hosted site remains private; use this local setup instead.
+
+Prerequisites: Node.js 22.13+ with npm and internet access.
+
+1. Clone this repository or download and extract its ZIP.
+2. Copy `book-search/.dev.vars.example` to `book-search/.dev.vars`. The public URL and publishable key are already filled in. Never put the author's secret key here.
+3. Open a terminal in `book-search` and run:
+
+```sh
+npm run install:ci
+npm run dev
+```
+
+4. Open http://127.0.0.1:5173 and keep the terminal running. Local development supplies a mock identity automatically; there is no ChatGPT sign-in. Press Ctrl+C to stop.
+
+Search for `Light`, choose Poetry, set price bounds to 50 and 55 GBP and a minimum rating of 3. `A Light in the Attic` should match the stored catalogue. Clear filters to see all books. Refresh reads the latest database records.
+
+The interface is read-only. Internet and an active Supabase project are required, including for cover images. Restart after changing `.dev.vars`. If port 5173 is occupied, use the URL printed by the server.
+
+### Database owner setup
+
+Run `enable_public_book_reads.sql` after the table has been created to allow anonymous SELECT access to the demonstration book catalogue. This grants no anonymous write access. The example contains the public configuration for this catalogue. The scraper continues using the private `.env` secret key; do not distribute it. The reviewer can test search and filters without permission to change the shared database.
+
+The Python setup below is for running the scraper with an authorized database, not a prerequisite for viewing the existing catalogue.
+
 Collect books from https://books.toscrape.com/index.html and save them directly to the Supabase `books` table. No intermediate CSV files or local exports are created. Every uploaded field is verified with a separate database read.
 
 This is a demonstration website: its prices and ratings are randomly assigned.
@@ -35,7 +62,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe supabase_demo.py --check
 ```
 
-The isolated environment and Supabase connection are already configured on the computer where this project was created.
+Each new installation needs its own local environment and database configuration.
 
 ## Run
 

@@ -1,6 +1,7 @@
 /** Fetches only book columns through Supabase's REST API; never returns credentials. */
 export async function fetchBooks(config, request = fetch) {
-  const { SUPABASE_URL: url, SUPABASE_SECRET_KEY: key } = config;
+  const url = config.SUPABASE_URL;
+  const key = config.SUPABASE_PUBLISHABLE_KEY || config.SUPABASE_SECRET_KEY;
   if (!url || !key) throw new Error('Database connection is not configured.');
   const rows = [];
   const pageSize = 1000;
@@ -11,7 +12,7 @@ export async function fetchBooks(config, request = fetch) {
     endpoint.searchParams.set('limit', String(pageSize));
     endpoint.searchParams.set('offset', String(offset));
     const headers = { apikey: key, Accept: 'application/json', Prefer: 'count=exact' };
-    if (!key.startsWith('sb_secret_')) headers.Authorization = `Bearer ${key}`;
+    if (!key.startsWith('sb_secret_') && !key.startsWith('sb_publishable_')) headers.Authorization = `Bearer ${key}`;
     const response = await request(endpoint, { headers, cache: 'no-store', signal: AbortSignal.timeout(20000) });
     if (!response.ok) throw new Error('The book catalogue could not be loaded.');
     const page = await response.json();

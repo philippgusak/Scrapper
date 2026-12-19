@@ -4,5 +4,6 @@ declare namespace Cloudflare {
     BUCKET?: R2Bucket;
     SUPABASE_URL?: string;
     SUPABASE_SECRET_KEY?: string;
+    SUPABASE_PUBLISHABLE_KEY?: string;
   }
 }

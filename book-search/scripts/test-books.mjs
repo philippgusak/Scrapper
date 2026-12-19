@@ -41,3 +41,13 @@ test('cover URLs allow source artwork and reject other hosts or unsafe schemes',
     assert.equal(coverImageUrl(value), null);
   }
 });
+
+
+test('publishable key is preferred and is not used as a bearer token', async () => {
+  const result = await fetchBooks({ SUPABASE_URL: 'https://example.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test', SUPABASE_SECRET_KEY: 'sb_secret_unused' }, async (_url, options) => {
+    assert.equal(options.headers.apikey, 'sb_publishable_test');
+    assert.equal(options.headers.Authorization, undefined);
+    return Response.json(books);
+  });
+  assert.deepEqual(result, books);
+});
