@@ -1,27 +1,31 @@
 # Book Finder
 
-## Local installation for assessment
+This React interface displays Books to Scrape results. The [project guide](../README.md) includes the one-minute demonstration, scraping instructions, learning reflection, sources and limitations.
 
-See the [root setup guide](../README.md#run-book-finder-locally-assessment). The local interface reads the author's existing database using `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `.dev.vars` (copy `.dev.vars.example`). No personal database or ChatGPT account is required. Node.js 22.13+ and npm are required.
+## Run locally
+
+In this directory with Node.js 24 and npm, run the following commands.
 
 ```sh
 npm run install:ci
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. Keep the terminal running. The database owner must enable the read-only policy using `enable_public_book_reads.sql`. Public configuration provides only the book catalogue's read access; secret credentials must never be shared.
+Open http://127.0.0.1:5173 in a normal browser. Keep the terminal open. The local server uses Vite without a login. The separately hosted private app is not required.
 
-A private web app that reads the `public.books` table in Supabase. Search titles and combine category, inclusive minimum/maximum GBP price, and minimum star-rating filters. Refresh reloads the live catalogue; no book data is edited by this app.
+- **Sample catalogue** opens when no database settings are present. It displays the 130 records in [sample.json](lib/books/sample.json), captured on 19 December 2026.
+- **Live catalogue** reads the nine permitted fields from Supabase. Save the two lines supplied separately as `.dev.vars` in this directory and restart the server. Use [.dev.vars.example](.dev.vars.example) for the variable names. Never add a secret key to a shared configuration. The local server only uses the publishable key. The separate hosted Worker has its own configuration.
 
-## Configuration
+Refresh requests the selected source again. A configuration or network error does not silently substitute the sample. Stop the server, remove the local configuration and restart to return to sample mode. The table can scroll horizontally on small screens.
 
-Production runtime secrets are managed by Sites: `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. The key is only read by the server endpoint and is never sent to browsers. The endpoint rejects requests without the Sites user identity, and the hosting audience is private.
+## Checks
 
-For local assessment, use the publishable key in the ignored `.dev.vars` file instead of the secret key. Install dependencies with `npm run install:ci`, then run `npm run dev`. The starter provides local mock sign-in for development only. Run `node --test scripts/test-books.mjs` for the search and database-read checks, and `npm run build` to build the app.
+```sh
+node --test scripts/test-books.mjs
+npm run lint
+npx tsc --noEmit
+npm run build
+npm audit
+```
 
-This app fetches only book columns with GET requests. The stored Supabase secret is an elevated credential; only the read route uses it. Do not expose it in client code or add general-purpose database routes.
-
-Prices and ratings come from Books to Scrape's demonstration catalogue and are randomly assigned.
-
-
-Book covers are read from `books.image_url` and loaded directly from Books to Scrape. They load lazily, preserve their original proportions, and fall back to a book icon if absent or unavailable. Run the root project's `add_book_covers.sql` migration and `backfill_covers.py` commands to populate existing records.
+The development server is intended for local use. The starter includes Cloudflare and Vinext tooling. The active routes are the home page and the read-only books endpoint. Supabase SQL in the project root defines the database. The starter's D1 examples do not supply the catalogue.

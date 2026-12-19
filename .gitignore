@@ -5,3 +5,5 @@ __pycache__/
 .env.*
 
 !.env.example
+Open Book Finder.url
+Book-Finder-public-config.txt
