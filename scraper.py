@@ -1,6 +1,7 @@
 """Collect books and upload them directly to Supabase without local data files."""
 
 import argparse
+import json
 import re
 import sys
 import time
@@ -133,10 +134,14 @@ def main():
     parser.add_argument("--limit", type=int, choices=range(1, 101), metavar="1-100", default=10,
                         help="Number of books to collect (default: 10)")
     parser.add_argument("--offset", type=int, default=0, help="Skip this many catalogue books (default: 0)")
+    parser.add_argument("--preview", action="store_true", help="Print scraped data without a database or file writes")
     args = parser.parse_args()
     if args.offset < 0:
         parser.error("--offset must be nonnegative")
     try:
+        if args.preview:
+            print(json.dumps(scrape(args.limit, offset=args.offset), indent=2, ensure_ascii=False))
+            return 0
         client = get_client()
         check_table(client)
         print("Connected to Supabase; books table is accessible.")

@@ -15,6 +15,12 @@ BOOK = {
 
 
 class ScraperFlowTests(unittest.TestCase):
+    def test_preview_skips_database(self):
+        with patch("sys.argv", ["scraper.py", "--preview", "--limit", "1"]), patch("scraper.get_client", side_effect=AssertionError("No database")), patch("scraper.scrape", return_value=[{"title":"Preview"}]) as scrape, contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(scraper.main(), 0)
+            scrape.assert_called_once_with(1, offset=0)
+            self.assertIn("Preview", output.getvalue())
+
     def test_scraper_uploads_directly_without_opening_files(self):
         with patch("sys.argv", ["scraper.py", "--limit", "20", "--offset", "130"]), patch("scraper.get_client") as connect, patch("scraper.check_table"), patch("scraper.scrape", return_value=[BOOK]) as collect, patch("scraper.save_books", return_value=[BOOK]) as save, patch("builtins.open", side_effect=AssertionError("No local data files")), patch("pathlib.Path.open", side_effect=AssertionError("No local data files")), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(scraper.main(), 0)
