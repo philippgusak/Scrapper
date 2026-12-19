@@ -106,3 +106,20 @@ On 19 December 2026 Codex reran the exact prompt above from the project root at 
 | Learning and reflection (10%) | README sections on learning, limitations, assistance and design decisions |
 
 These are course weights, not a self-awarded grade. The evidence here covers Books to Scrape only.
+
+## 4. Publication check · 19 December 2026
+
+**A1 resolved.** After the repeat audit, the repository was made public. The same GitHub page that had returned 404 returned HTTP 200 without authentication. A new clone with credential helpers disabled and no interactive login checked out [7e5a455](https://github.com/philippgusak/Scrapper/commit/7e5a455) with a clean working tree. Running the following from the clone root reproduced the sample demonstration without installing npm dependencies.
+
+```text
+node book-search/scripts/demo.mjs
+Books in the Supabase snapshot: 130
+Title contains "Light" -> 2 matches
+Poetry -> 1 matches
+GBP 50 to 55 -> 1 matches
+At least 3 stars -> 1 matches
+A Light in the Attic | GBP 51.77 | 3 stars | 22 available
+Reset -> 130 books
+```
+
+The product URL line is omitted from this excerpt. This final check demonstrates public access and the runnable sample. The full installation and browser tests were performed on the corrected project copy before publication.
